@@ -3,8 +3,8 @@
 ```text
 Type: grilling
 Label: wayfinder:grilling
-Status: open
-Assignee:
+Status: claimed
+Assignee: guility
 Blocked by:
 ```
 
