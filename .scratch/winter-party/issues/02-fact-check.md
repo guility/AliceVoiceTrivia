@@ -27,3 +27,5 @@ Blocked by:
 ## Implementation note
 
 Добавлен [`src/integrations/yandex-gen-search.mjs`](../../../src/integrations/yandex-gen-search.mjs). Он строит запрос к GenSearch, возвращает ответ и источники, соблюдает межзапросную паузу и переводит отсутствие доказательств, отказ модели или непонятный JSON в `needs-review`. Проверки используют подменённый `fetch`. Они не отправляли запросы Яндексу, платёжный аккаунт и ключ не подключены.
+
+Очередь [`src/services/fact-check-queue.mjs`](../../../src/services/fact-check-queue.mjs) дедуплицирует проверку одного ответа и возвращает результат позже. Сейчас она живёт только в памяти процесса и не готова для публикации: при перезапуске задания теряются. Проверки очереди находятся в [`test/fact-check-queue.test.mjs`](../../../test/fact-check-queue.test.mjs).
