@@ -2,8 +2,8 @@
 
 Type: research
 Label: wayfinder:research
-Status: open
-Assignee:
+Status: claimed
+Assignee: guility
 Blocked by:
 
 [Новогодняя игра с Алисой на Android-телевизоре](../map.md)
