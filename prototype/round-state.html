@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Модель праздничного раунда — прототип</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17302c;
+      --muted: #5b706b;
+      --paper: #f5f7f2;
+      --panel: #ffffff;
+      --line: #d5dfd8;
+      --green: #146b56;
+      --red: #963f3f;
+      --gold: #dcae4c;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    main { width: min(1160px, 100%); margin: auto; padding: 30px 20px 60px; }
+    header { margin-bottom: 22px; }
+    .eyebrow { color: var(--green); font-weight: 750; letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; }
+    h1 { margin: 8px 0 10px; font-size: clamp(1.8rem, 4vw, 2.9rem); line-height: 1.08; }
+    h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    p { line-height: 1.55; }
+    .intro, .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+    .intro { border-left: 5px solid var(--green); margin-bottom: 18px; }
+    .intro p { margin: 8px 0; }
+    .state-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .full { grid-column: 1 / -1; }
+    .status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .pill { display: inline-flex; align-items: center; border-radius: 99px; padding: 6px 11px; font-weight: 700; background: #e5efe9; color: var(--green); }
+    .notice { margin: 0; color: var(--muted); }
+    .notice.error { color: var(--red); font-weight: 700; }
+    .player-list, .answer-list, .score-list { display: grid; gap: 10px; }
+    .player, .answer, .score { background: #f7f9f6; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .player-top, .answer-top, .score-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .player small, .answer small, .score small { color: var(--muted); }
+    .answer blockquote { margin: 10px 0; font-size: 1.04rem; }
+    .tag { display: inline-block; border: 1px solid var(--line); border-radius: 7px; padding: 3px 7px; margin: 3px 4px 0 0; color: var(--muted); font-size: .84rem; }
+    .score strong { font-size: 1.2rem; }
+    .bar { height: 1px; background: var(--line); margin: 16px 0; }
+    .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field { display: grid; gap: 6px; min-width: 0; }
+    label { font-size: .9rem; font-weight: 700; }
+    input, select, textarea { width: 100%; border: 1px solid #b8c8bf; border-radius: 9px; background: white; color: var(--ink); font: inherit; padding: 10px 11px; }
+    textarea { min-height: 72px; resize: vertical; }
+    .check { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
+    .check input { width: auto; }
+    button { border: 1px solid #b8c8bf; border-radius: 9px; background: white; color: var(--ink); font: inherit; font-weight: 700; padding: 10px 12px; cursor: pointer; }
+    button:hover { border-color: var(--green); color: var(--green); }
+    button.primary { background: var(--green); border-color: var(--green); color: white; }
+    button.danger { color: var(--red); }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rule-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+    .walkthroughs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .walkthroughs button[aria-selected="true"] { background: #e5efe9; color: var(--green); border-color: var(--green); }
+    .walk-card { padding: 14px; background: #f7f9f6; border: 1px solid var(--line); border-radius: 12px; }
+    .walk-card p { margin: 0 0 10px; }
+    .walk-steps { display: flex; flex-wrap: wrap; gap: 8px; }
+    .walk-steps button { text-align: left; }
+    .walk-steps button.done { background: #e5efe9; border-color: var(--green); }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; font-weight: 700; }
+    code { background: #edf1ec; padding: 1px 5px; border-radius: 4px; }
+    @media (max-width: 760px) {
+      main { padding: 18px 12px 40px; }
+      .state-grid, .controls { grid-template-columns: 1fr; }
+      .full { grid-column: auto; }
+      .intro, .panel { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Проверка игрового состояния · однофайловый прототип</div>
+    <h1>Как раунд хранит ответы и исправления</h1>
+  </header>
+
+  <section class="intro" aria-labelledby="question-title">
+    <h2 id="question-title">Вопрос прототипа</h2>
+    <p>Можно ли представить ответ так, чтобы ведущий поправил предполагаемого автора и проверку факта, QR-голоса оставались отдельными, а один ответ получил баллы и за правду, и за юмор без повторного начисления?</p>
+    <p>Это только модель состояния. Текст ответа и подсказка о голосе здесь вводятся вручную. В игре речь для навыка может распознавать Алиса, а голос игрока с телефона должен отдельно пройти проверку. SpeechKit и Vosk ещё предстоит сравнить на настоящих голосах.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="state-title">
+    <div class="status-row">
+      <h2 id="state-title" style="margin:0">Состояние партии</h2>
+      <span id="phase" class="pill"></span>
+      <p id="notice" class="notice" aria-live="polite"></p>
+    </div>
+    <div class="state-grid">
+      <section class="panel" aria-labelledby="players-title">
+        <h2 id="players-title">Игроки</h2>
+        <div id="players" class="player-list"></div>
+      </section>
+      <section class="panel" aria-labelledby="score-title">
+        <h2 id="score-title">Счёт</h2>
+        <div id="scores" class="score-list"></div>
+      </section>
+      <section class="panel full" aria-labelledby="answers-title">
+        <h2 id="answers-title">Ответы</h2>
+        <div id="answers" class="answer-list"></div>
+      </section>
+      <section class="panel full" aria-labelledby="votes-title">
+        <h2 id="votes-title">Голоса QR в этом демонстрационном экране</h2>
+        <div id="votes" class="answer-list"></div>
+      </section>
+      <section class="panel full" aria-labelledby="rules-title">
+        <h2 id="rules-title">Настройки этого примера</h2>
+        <div class="rule-row">
+          <label class="check"><input id="self-vote" type="checkbox"> Разрешить голосовать за свой ответ</label>
+          <span class="tag">верный факт: <span id="fact-points"></span> балл</span>
+          <span class="tag">один QR-голос: <span id="vote-points"></span> балл автору</span>
+        </div>
+        <small>Разрешение самоголосования и значения баллов оставлены настройками прототипа. Это ещё не утверждённые правила.</small>
+      </section>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-top:14px" aria-labelledby="free-title">
+    <h2 id="free-title">Свободная проверка</h2>
+    <div class="controls">
+      <div class="field"><label for="speaker">Кто, предположительно, ответил</label><select id="speaker"></select></div>
+      <div class="field"><label for="answer-text">Текст ответа</label><textarea id="answer-text">Двенадцать виноградин и обещание больше не есть после шести.</textarea></div>
+      <label class="check"><input id="low-confidence" type="checkbox" checked> Голос распознан неуверенно</label>
+      <div class="action-row"><button id="add-answer" class="primary">Принять ответ</button><button id="add-host-answer">Добавить ответ ведущего</button></div>
+      <div class="field"><label for="selected-answer">Ответ, который исправляем</label><select id="selected-answer"></select></div>
+      <div class="field"><label for="correct-author">Автор после уточнения</label><select id="correct-author"></select></div>
+      <div class="action-row"><button id="set-author">Подтвердить автора</button><button id="set-author-unknown">Пока не назначать игроку</button></div>
+      <div class="field"><label for="verdict">Оценка факта</label><select id="verdict"><option value="pending">Проверка не завершена</option><option value="correct">Верный ответ</option><option value="incorrect">Неверный ответ</option></select></div>
+      <div class="field"><label for="verdict-source">Кто выставил оценку</label><select id="verdict-source"><option value="alice">Алиса</option><option value="host">Ведущий поправил вердикт</option></select></div>
+      <button id="set-verdict">Сохранить оценку</button>
+      <div class="field"><label for="voter">Игрок, голосующий за шутку</label><select id="voter"></select></div>
+      <div class="field"><label for="vote-answer">Ответ, за который голосуют</label><select id="vote-answer"></select></div>
+      <button id="open-voting">Открыть QR-голосование</button>
+      <button id="cast-vote">Принять голос</button>
+      <div class="action-row"><button id="close-voting" class="primary">Закрыть голосование и показать счёт</button><button id="repeat-vote" class="danger">Проверить повторный голос</button></div>
+      <button id="reset">Начать с чистого примера</button>
+    </div>
+    <details>
+      <summary>Что именно здесь проверяется</summary>
+      <p>Очки не записываются поверх старого счёта. Они выводятся из текущих ответов, вердиктов и голосов. Поэтому ведущий может после показа результата изменить автора или вердикт, и итог пересчитается один раз. Повторный QR-голос одного игрока отклоняется.</p>
+    </details>
+  </section>
+
+  <section class="panel" style="margin-top:14px" aria-labelledby="walk-title">
+    <h2 id="walk-title">Сценарии</h2>
+    <div id="walkthrough-tabs" class="walkthroughs" role="tablist" aria-label="Сценарии проверки"></div>
+    <div id="walkthrough-content" class="walk-card"></div>
+  </section>
+</main>
+
+<script>
+// Переносимая часть прототипа. Здесь нет доступа к DOM и внешним сервисам.
+const RoundModel = (() => {
+  const playerSeed = [
+    { id: "p-host", name: "Лена · ведущая", isHost: true },
+    { id: "p-boris", name: "Борис", isHost: false },
+    { id: "p-ira", name: "Ира", isHost: false }
+  ];
+
+  function initialState() {
+    return {
+      phase: "answers",
+      players: playerSeed.map(player => ({ ...player })),
+      answers: [],
+      votes: {},
+      rules: { factPoints: 1, votePoints: 1, allowSelfVote: false },
+      nextAnswer: 1,
+      notice: "Принимай ответы, уточняй автора и вердикт, затем открой голосование.",
+      noticeError: false
+    };
+  }
+
+  function notice(state, text, isError = false) {
+    return { ...state, notice: text, noticeError: isError };
+  }
+
+  function reduce(state, action) {
+    switch (action.type) {
+      case "reset":
+        return initialState();
+      case "addAnswer": {
+        if (state.phase !== "answers") return notice(state, "Сейчас новые ответы не принимаются.", true);
+        const text = String(action.text || "").trim();
+        if (!text) return notice(state, "Сначала добавь текст ответа.", true);
+        const answer = {
+          id: `a-${state.nextAnswer}`,
+          text,
+          playerId: action.playerId || null,
+          identity: action.playerId ? (action.uncertain ? "uncertain" : "confirmed") : "unknown",
+          aliceVerdict: "pending",
+          finalVerdict: "pending",
+          hostCorrected: false
+        };
+        return { ...state, answers: [...state.answers, answer], nextAnswer: state.nextAnswer + 1,
+          notice: action.playerId ? "Ответ принят. Автор пока может быть только предположением." : "Ответ принят без назначенного автора.", noticeError: false };
+      }
+      case "correctAuthor": {
+        const answer = state.answers.find(item => item.id === action.answerId);
+        if (!answer) return notice(state, "Сначала добавь или выбери ответ.", true);
+        if (action.playerId && !state.players.some(player => player.id === action.playerId)) return notice(state, "Такого игрока нет в партии.", true);
+        const answers = state.answers.map(item => item.id === answer.id
+          ? { ...item, playerId: action.playerId || null, identity: action.playerId ? "confirmed" : "unknown" }
+          : item);
+        return { ...state, answers, notice: action.playerId ? "Ведущий подтвердил автора. Очки пересчитаны по текущему состоянию." : "Ответ оставлен без автора. Очки автора пока не начисляются.", noticeError: false };
+      }
+      case "setVerdict": {
+        const answer = state.answers.find(item => item.id === action.answerId);
+        if (!answer) return notice(state, "Сначала добавь или выбери ответ.", true);
+        if (!["pending", "correct", "incorrect"].includes(action.verdict)) return notice(state, "Неизвестный вердикт.", true);
+        const source = action.source === "alice" ? "alice" : "host";
+        const answers = state.answers.map(item => item.id === answer.id
+          ? source === "alice"
+            ? { ...item, aliceVerdict: action.verdict, finalVerdict: item.hostCorrected ? item.finalVerdict : action.verdict }
+            : { ...item, finalVerdict: action.verdict, hostCorrected: true }
+          : item);
+        const label = action.verdict === "correct" ? "верным" : action.verdict === "incorrect" ? "неверным" : "непроверенным";
+        const who = source === "alice" ? "Алиса" : "Ведущий";
+        return { ...state, answers, notice: `${who} выставил вердикт ${label}. Баллы пересчитываются из одного итогового вердикта.`, noticeError: false };
+      }
+      case "openVoting":
+        if (state.phase !== "answers") return notice(state, "Голосование уже открыто или завершено.", true);
+        if (!state.answers.length) return notice(state, "Нельзя открыть голосование без ответов.", true);
+        return { ...state, phase: "voting", notice: "Открыто голосование за юмор. Ответы и голоса видны в этом демонстрационном экране.", noticeError: false };
+      case "castVote": {
+        if (state.phase !== "voting") return notice(state, "Сейчас голосование закрыто.", true);
+        if (!state.players.some(player => player.id === action.voterId)) return notice(state, "Игрок для голоса не выбран.", true);
+        const answer = state.answers.find(item => item.id === action.answerId);
+        if (!answer) return notice(state, "Ответ для голоса не выбран.", true);
+        if (state.votes[action.voterId]) return notice(state, "У этого игрока уже есть голос. Повторно начислить его нельзя.", true);
+        if (!state.rules.allowSelfVote && answer.playerId === action.voterId) return notice(state, "В этой настройке нельзя голосовать за свой ответ.", true);
+        return { ...state, votes: { ...state.votes, [action.voterId]: answer.id }, notice: "Голос принят один раз.", noticeError: false };
+      }
+      case "closeVoting":
+        if (state.phase !== "voting") return notice(state, "Сначала нужно открыть голосование.", true);
+        return { ...state, phase: "results", notice: "Голосование завершено. Счёт рассчитан из ответов и принятых голосов.", noticeError: false };
+      case "setSelfVote":
+        if (Object.keys(state.votes).length) return notice(state, "Правило самоголосования зафиксировано после первого принятого голоса.", true);
+        return { ...state, rules: { ...state.rules, allowSelfVote: Boolean(action.allowed) }, notice: Boolean(action.allowed) ? "Самоголосование разрешено только для этого примера." : "Самоголосование выключено в этом примере.", noticeError: false };
+      default:
+        return notice(state, "Такого действия нет в прототипе.", true);
+    }
+  }
+
+  function scores(state) {
+    const rows = Object.fromEntries(state.players.map(player => [player.id, {
+      playerId: player.id, name: player.name, factPoints: 0, humorPoints: 0, total: 0
+    }]));
+    const votesByAnswer = {};
+    for (const answerId of Object.values(state.votes)) votesByAnswer[answerId] = (votesByAnswer[answerId] || 0) + 1;
+    for (const answer of state.answers) {
+      const row = rows[answer.playerId];
+      if (!row) continue;
+      if (answer.finalVerdict === "correct") row.factPoints += state.rules.factPoints;
+      row.humorPoints += (votesByAnswer[answer.id] || 0) * state.rules.votePoints;
+    }
+    for (const row of Object.values(rows)) row.total = row.factPoints + row.humorPoints;
+    return Object.values(rows).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "ru"));
+  }
+
+  function phaseLabel(state) {
+    return ({ answers: "Собираем ответы", voting: "QR-голосование", results: "Итоги" })[state.phase];
+  }
+
+  return { initialState, reduce, scores, phaseLabel };
+})();
+
+let state = RoundModel.initialState();
+let selectedWalkthrough = 0;
+let completedSteps = [];
+
+const walkthroughs = [
+  {
+    title: "Ответ приносит два вида баллов",
+    description: "Алиса считает ответ Бориса верным, а два других игрока голосуют за шутку. В итоге оба начисления принадлежат автору ответа.",
+    steps: [
+      { label: "Принять ответ Бориса", action: s => RoundModel.reduce(s, { type: "addAnswer", playerId: "p-boris", uncertain: true, text: "Двенадцать виноградин и обещание больше не есть после шести.", }) },
+      { label: "Алиса находит подтверждение", action: s => RoundModel.reduce(s, { type: "setVerdict", answerId: "a-1", verdict: "correct", source: "alice" }) },
+      { label: "Открыть QR-голосование", action: s => RoundModel.reduce(s, { type: "openVoting" }) },
+      { label: "Голос ведущей за шутку", action: s => RoundModel.reduce(s, { type: "castVote", voterId: "p-host", answerId: "a-1" }) },
+      { label: "Голос Иры за шутку", action: s => RoundModel.reduce(s, { type: "castVote", voterId: "p-ira", answerId: "a-1" }) },
+      { label: "Закрыть и показать счёт", action: s => RoundModel.reduce(s, { type: "closeVoting" }) }
+    ]
+  },
+  {
+    title: "Поправить голос после результата",
+    description: "Ответ сначала остался без автора. После голосования ведущий узнал голос игрока и назначил автора. Голоса сохраняются, а баллы переходят к подтверждённому игроку ровно один раз.",
+    steps: [
+      { label: "Принять ответ без образца", action: s => RoundModel.reduce(s, { type: "addAnswer", playerId: null, text: "Снеговик просит отпуск в холодильнике." }) },
+      { label: "Алиса считает факт неверным", action: s => RoundModel.reduce(s, { type: "setVerdict", answerId: "a-1", verdict: "incorrect", source: "alice" }) },
+      { label: "Открыть QR-голосование", action: s => RoundModel.reduce(s, { type: "openVoting" }) },
+      { label: "Голос Бориса", action: s => RoundModel.reduce(s, { type: "castVote", voterId: "p-boris", answerId: "a-1" }) },
+      { label: "Показать предварительный счёт", action: s => RoundModel.reduce(s, { type: "closeVoting" }) },
+      { label: "Ведущая уточняет автора: Ира", action: s => RoundModel.reduce(s, { type: "correctAuthor", answerId: "a-1", playerId: "p-ira" }) },
+      { label: "Ведущая исправляет вердикт на верный", action: s => RoundModel.reduce(s, { type: "setVerdict", answerId: "a-1", verdict: "correct", source: "host" }) }
+    ]
+  },
+  {
+    title: "Повторный QR-голос",
+    description: "Один игрок пытается проголосовать дважды за разные ответы. Второй голос должен быть отклонён, иначе счёт и результат можно испортить повторной отправкой.",
+    steps: [
+      { label: "Принять ответ Бориса", action: s => RoundModel.reduce(s, { type: "addAnswer", playerId: "p-boris", text: "Северный олень просит навигатор до следующего сугроба." }) },
+      { label: "Принять ответ Иры", action: s => RoundModel.reduce(s, { type: "addAnswer", playerId: "p-ira", text: "Подарок Деду Морозу — тёплый офис." }) },
+      { label: "Открыть QR-голосование", action: s => RoundModel.reduce(s, { type: "openVoting" }) },
+      { label: "Первый голос Бориса", action: s => RoundModel.reduce(s, { type: "castVote", voterId: "p-boris", answerId: "a-2" }) },
+      { label: "Попытка второго голоса Бориса", action: s => RoundModel.reduce(s, { type: "castVote", voterId: "p-boris", answerId: "a-1" }) },
+      { label: "Закрыть голосование", action: s => RoundModel.reduce(s, { type: "closeVoting" }) }
+    ]
+  },
+  {
+    title: "Ведущая тоже играет",
+    description: "Ведущая даёт ответ, получает балл за верный факт, а игрок голосует за её шутку. В этой модели роль ведущего не исключает его из списка игроков.",
+    steps: [
+      { label: "Ответ ведущей", action: s => RoundModel.reduce(s, { type: "addAnswer", playerId: "p-host", uncertain: true, text: "Подарок снеговику — путёвка туда, где всегда минус." }) },
+      { label: "Алиса считает факт верным", action: s => RoundModel.reduce(s, { type: "setVerdict", answerId: "a-1", verdict: "correct", source: "alice" }) },
+      { label: "Открыть QR-голосование", action: s => RoundModel.reduce(s, { type: "openVoting" }) },
+      { label: "Голос Бориса", action: s => RoundModel.reduce(s, { type: "castVote", voterId: "p-boris", answerId: "a-1" }) },
+      { label: "Показать итоги", action: s => RoundModel.reduce(s, { type: "closeVoting" }) }
+    ]
+  }
+];
+
+const byId = id => document.getElementById(id);
+const playerName = id => state.players.find(player => player.id === id)?.name || "Автор не назначен";
+const answerName = id => state.answers.find(answer => answer.id === id)?.text || "Ответ отсутствует";
+
+function renderSelect(select, options, selected) {
+  const previous = selected ?? select.value;
+  select.innerHTML = options.map(option => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</option>`).join("");
+  if (options.some(option => option.value === previous)) select.value = previous;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+}
+
+function render() {
+  byId("phase").textContent = RoundModel.phaseLabel(state);
+  byId("notice").textContent = state.notice;
+  byId("notice").className = state.noticeError ? "notice error" : "notice";
+  byId("players").innerHTML = state.players.map(player => `
+    <article class="player"><div class="player-top"><strong>${escapeHtml(player.name)}</strong><span class="tag">${player.isHost ? "ведущий и игрок" : "игрок"}</span></div></article>`).join("");
+  const scores = RoundModel.scores(state);
+  byId("scores").innerHTML = scores.map(row => `<article class="score"><div class="score-top"><div><strong>${escapeHtml(row.name)}</strong><br><small>Факт ${row.factPoints} · юмор ${row.humorPoints}</small></div><strong>${row.total}</strong></div></article>`).join("");
+  byId("answers").innerHTML = state.answers.length ? state.answers.map(answer => {
+    const voteCount = Object.values(state.votes).filter(answerId => answerId === answer.id).length;
+    const identity = answer.identity === "uncertain" ? "голос распознан неуверенно" : answer.identity === "unknown" ? "автор не назначен" : "автор подтверждён";
+    const verdict = ({ pending: "не проверен", correct: "верный", incorrect: "неверный" });
+    const aliceVerdict = verdict[answer.aliceVerdict];
+    const finalVerdict = verdict[answer.finalVerdict];
+    const corrected = answer.hostCorrected ? " · ведущий поправил" : "";
+    return `<article class="answer"><div class="answer-top"><strong>Ответ ${escapeHtml(answer.id)}</strong><small>${escapeHtml(playerName(answer.playerId))}</small></div><blockquote>${escapeHtml(answer.text)}</blockquote><span class="tag">${identity}</span><span class="tag">Алиса: ${aliceVerdict}</span><span class="tag">итог: ${finalVerdict}${corrected}</span><span class="tag">голосов за юмор ${voteCount}</span></article>`;
+  }).join("") : `<p class="notice">Ответов пока нет.</p>`;
+  const voteEntries = Object.entries(state.votes);
+  byId("votes").innerHTML = voteEntries.length ? voteEntries.map(([voterId, answerId]) => `<article class="answer"><strong>${escapeHtml(playerName(voterId))}</strong> проголосовал за ${escapeHtml(answerId)} <small>${escapeHtml(answerName(answerId))}</small></article>`).join("") : `<p class="notice">Принятых голосов пока нет.</p>`;
+  byId("self-vote").checked = state.rules.allowSelfVote;
+  byId("fact-points").textContent = state.rules.factPoints;
+  byId("vote-points").textContent = state.rules.votePoints;
+  const playerOptions = state.players.map(player => ({ value: player.id, label: player.name }));
+  renderSelect(byId("speaker"), [{ value: "", label: "Автор пока неизвестен" }, ...playerOptions]);
+  renderSelect(byId("correct-author"), [{ value: "", label: "Автор пока неизвестен" }, ...playerOptions]);
+  renderSelect(byId("voter"), playerOptions);
+  const answerOptions = state.answers.map(answer => ({ value: answer.id, label: `${answer.id} · ${answer.text.slice(0, 50)}` }));
+  renderSelect(byId("selected-answer"), answerOptions);
+  renderSelect(byId("vote-answer"), answerOptions);
+}
+
+function dispatch(action) {
+  state = RoundModel.reduce(state, action);
+  render();
+}
+
+function resetTo(initializer = RoundModel.initialState) {
+  state = initializer();
+  completedSteps = [];
+  render();
+  renderWalkthrough();
+}
+
+function renderTabs() {
+  byId("walkthrough-tabs").innerHTML = walkthroughs.map((walk, index) => `<button role="tab" aria-selected="${index === selectedWalkthrough}" data-walk="${index}">${escapeHtml(walk.title)}</button>`).join("");
+  byId("walkthrough-tabs").querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
+    selectedWalkthrough = Number(button.dataset.walk);
+    resetTo();
+  }));
+}
+
+function renderWalkthrough() {
+  const walk = walkthroughs[selectedWalkthrough];
+  byId("walkthrough-content").innerHTML = `<p>${escapeHtml(walk.description)}</p><div class="walk-steps">${walk.steps.map((step, index) => `<button class="${completedSteps.includes(index) ? "done" : ""}" data-step="${index}">${index + 1}. ${escapeHtml(step.label)}</button>`).join("")}</div><div class="action-row" style="margin-top:10px"><button id="restart-walk">Сбросить сценарий</button></div>`;
+  byId("walkthrough-content").querySelectorAll("[data-step]").forEach(button => button.addEventListener("click", () => {
+    const index = Number(button.dataset.step);
+    state = walk.steps[index].action(state);
+    completedSteps = [...new Set([...completedSteps, index])];
+    render();
+    renderWalkthrough();
+  }));
+  byId("restart-walk").addEventListener("click", () => resetTo());
+}
+
+byId("add-answer").addEventListener("click", () => dispatch({ type: "addAnswer", playerId: byId("speaker").value || null, uncertain: byId("low-confidence").checked, text: byId("answer-text").value }));
+byId("add-host-answer").addEventListener("click", () => dispatch({ type: "addAnswer", playerId: "p-host", uncertain: true, text: byId("answer-text").value }));
+byId("set-author").addEventListener("click", () => dispatch({ type: "correctAuthor", answerId: byId("selected-answer").value, playerId: byId("correct-author").value || null }));
+byId("set-author-unknown").addEventListener("click", () => dispatch({ type: "correctAuthor", answerId: byId("selected-answer").value, playerId: null }));
+byId("set-verdict").addEventListener("click", () => dispatch({ type: "setVerdict", answerId: byId("selected-answer").value, verdict: byId("verdict").value, source: byId("verdict-source").value }));
+byId("open-voting").addEventListener("click", () => dispatch({ type: "openVoting" }));
+byId("cast-vote").addEventListener("click", () => dispatch({ type: "castVote", voterId: byId("voter").value, answerId: byId("vote-answer").value }));
+byId("repeat-vote").addEventListener("click", () => {
+  const voterId = byId("voter").value;
+  const existing = state.votes[voterId];
+  const alternative = state.answers.find(answer => answer.id !== existing && (state.rules.allowSelfVote || answer.playerId !== voterId));
+  dispatch({ type: "castVote", voterId, answerId: alternative?.id || byId("vote-answer").value });
+});
+byId("close-voting").addEventListener("click", () => dispatch({ type: "closeVoting" }));
+byId("reset").addEventListener("click", () => resetTo());
+byId("self-vote").addEventListener("change", event => dispatch({ type: "setSelfVote", allowed: event.target.checked }));
+
+renderTabs();
+render();
+renderWalkthrough();
+</script>
+</body>
+</html>
