@@ -1,10 +1,12 @@
 # Как считать баллы и исправлять результат без двойного начисления
 
+```text
 Type: grilling
 Label: wayfinder:grilling
 Status: open
 Assignee:
 Blocked by: 09, 10, 11
+```
 
 [Новогодняя игра с Алисой на Android-телевизоре](../map.md)
 

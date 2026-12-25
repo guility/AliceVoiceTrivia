@@ -1,10 +1,12 @@
 # Как ведущий управляет игрой с дивана и участвует сам
 
+```text
 Type: prototype
 Label: wayfinder:prototype
 Status: open
 Assignee:
 Blocked by: 04, 08, 12
+```
 
 [Новогодняя игра с Алисой на Android-телевизоре](../map.md)
 

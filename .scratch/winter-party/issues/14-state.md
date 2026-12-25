@@ -1,10 +1,12 @@
 # Где живёт партия и как участники возвращаются после обрыва
 
+```text
 Type: grilling
 Label: wayfinder:grilling
 Status: open
 Assignee:
 Blocked by: 07, 08, 09, 10, 11, 12
+```
 
 [Новогодняя игра с Алисой на Android-телевизоре](../map.md)
 

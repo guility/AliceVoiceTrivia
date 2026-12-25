@@ -1,10 +1,12 @@
 # Как уточнять автора ответа во время игры
 
+```text
 Type: grilling
 Label: wayfinder:grilling
 Status: open
 Assignee:
 Blocked by: 03, 05, 06
+```
 
 [Новогодняя игра с Алисой на Android-телевизоре](../map.md)
 

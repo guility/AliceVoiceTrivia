@@ -1,10 +1,12 @@
 # Чем Алиса может проверить ответ в интернете
 
+```text
 Type: research
 Label: wayfinder:research
 Status: claimed
 Assignee: guility
 Blocked by:
+```
 
 [Новогодняя игра с Алисой на Android-телевизоре](../map.md)
 

@@ -1,10 +1,12 @@
 # Как компания голосует за шутки через QR-код
 
+```text
 Type: prototype
 Label: wayfinder:prototype
 Status: open
 Assignee:
 Blocked by: 06
+```
 
 [Новогодняя игра с Алисой на Android-телевизоре](../map.md)
 

@@ -1,10 +1,12 @@
 # Как узнать игрока по голосу с одного телефона
 
+```text
 Type: research
 Label: wayfinder:research
 Status: claimed
 Assignee: guility
 Blocked by:
+```
 
 [Новогодняя игра с Алисой на Android-телевизоре](../map.md)
 

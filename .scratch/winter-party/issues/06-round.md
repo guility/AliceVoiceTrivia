@@ -1,10 +1,12 @@
 # Как проходит раунд, в котором правда приносит смех
 
+```text
 Type: prototype
 Label: wayfinder:prototype
 Status: open
 Assignee:
 Blocked by: 05
+```
 
 [Новогодняя игра с Алисой на Android-телевизоре](../map.md)
 

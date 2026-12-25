@@ -1,10 +1,12 @@
 # Что умеет навык Алисы на Станции во время партии
 
+```text
 Type: research
 Label: wayfinder:research
 Status: claimed
 Assignee: guility
 Blocked by:
+```
 
 [Новогодняя игра с Алисой на Android-телевизоре](../map.md)
 

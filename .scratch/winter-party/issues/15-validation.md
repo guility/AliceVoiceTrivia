@@ -1,10 +1,12 @@
 # Что докажет готовность игры к передаче друзьям
 
+```text
 Type: grilling
 Label: wayfinder:grilling
 Status: open
 Assignee:
 Blocked by: 07, 09, 12, 13, 14
+```
 
 [Новогодняя игра с Алисой на Android-телевизоре](../map.md)
 

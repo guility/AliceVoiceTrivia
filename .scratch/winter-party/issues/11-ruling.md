@@ -1,10 +1,12 @@
 # Как Алиса и ведущий разбирают спорный факт внутри шутки
 
+```text
 Type: grilling
 Label: wayfinder:grilling
 Status: open
 Assignee:
 Blocked by: 02, 06
+```
 
 [Новогодняя игра с Алисой на Android-телевизоре](../map.md)
 

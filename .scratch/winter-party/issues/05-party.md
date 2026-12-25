@@ -1,10 +1,12 @@
 # Кто играет и какой должна быть праздничная партия
 
+```text
 Type: grilling
 Label: wayfinder:grilling
 Status: open
 Assignee:
 Blocked by:
+```
 
 [Новогодняя игра с Алисой на Android-телевизоре](../map.md)
 
