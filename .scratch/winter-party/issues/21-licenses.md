@@ -28,4 +28,4 @@ Maven POM для `com.alphacephei:vosk-android:0.3.75` заявляет Apache-2
 
 ## Implementation update
 
-`npm run check` проходит 63 теста, включая проверку генератора notices. Образ контейнера повторно собран, `/api/health` и HTTPS QR-ссылки проверены; `THIRD_PARTY_NOTICES.txt` присутствует в контейнере и составляет 43 080 байт. Копии notices для корня и APK совпадают по SHA-256. Сборка APK по-прежнему ожидает Android SDK packages и явное принятие их лицензий.
+`npm run check` проходит 69 тестов, включая проверку генератора notices. Образ контейнера повторно собран, `/api/health` и HTTPS QR-ссылки проверены. Копии notices для корня и APK совпадают по SHA-256. Сборка APK по-прежнему ожидает Android SDK Platform 36 и явное принятие её лицензии.
